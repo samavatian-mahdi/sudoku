@@ -1,0 +1,163 @@
+/* ========================================
+   SUDOKU - LIGHT THEME
+   ======================================== */
+
+
+/* Main window */
+
+QWidget#main_window {
+    background-color: #F1F5F9;
+}
+
+
+/* Labels */
+
+QLabel {
+    color: #1E293B;
+    background-color: transparent;
+}
+
+QLabel#lbl_title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+QLabel#lbl_subtitle {
+    color: #64748B;
+    font-size: 13px;
+}
+
+QLabel#lbl_input {
+    color: #1E293B;
+    font-size: 13px;
+}
+
+QLabel#lbl_solved {
+    color: #0284C7;
+    font-size: 13px;
+}
+
+
+/* Sudoku cells */
+
+QLineEdit {
+    background-color: #FFFFFF;
+    color: #1E293B;
+    border: 1px solid #CBD5E1;
+    border-radius: 5px;
+    font-size: 24px;
+    font-weight: 500;
+    padding: 0px;
+    selection-background-color: #0891B2;
+    selection-color: #FFFFFF;
+}
+
+QLineEdit:hover {
+    background-color: #E2E8F0;
+}
+
+QLineEdit:focus {
+    background-color: #CFFAFE;
+    border: 2px solid #0891B2;
+}
+
+QLineEdit[solved="true"] {
+    color: #0284C7;
+}
+
+
+/* General buttons */
+
+QPushButton {
+    color: #334155;
+    background-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 8px;
+}
+
+QPushButton:hover {
+    background-color: #E2E8F0;
+}
+
+QPushButton:pressed {
+    background-color: #CBD5E1;
+}
+
+
+/* Solve button */
+
+QPushButton#btn_solve {
+    background-color: #0891B2;
+    border: 1px solid #0891B2;
+    color: #FFFFFF;
+}
+
+QPushButton#btn_solve:hover {
+    background-color: #0E7490;
+}
+
+QPushButton#btn_solve:pressed {
+    background-color: #155E75;
+}
+
+
+/* Clear button */
+
+QPushButton#btn_clear:hover {
+    background-color: #FEE2E2;
+    border-color: #EF4444;
+    color: #B91C1C;
+}
+
+QPushButton#btn_clear:pressed {
+    background-color: #FECACA;
+}
+
+
+/* Disabled buttons */
+
+QPushButton:disabled,
+QPushButton#btn_solve:disabled,
+QPushButton#btn_clear:disabled {
+    background-color: #E2E8F0;
+    color: #94A3B8;
+    border: 1px solid #CBD5E1;
+}
+
+
+/* Message boxes */
+
+QMessageBox {
+    background-color: #F1F5F9;
+}
+
+QMessageBox QLabel {
+    color: #1E293B;
+    font-size: 14px;
+}
+
+QMessageBox QPushButton {
+    min-width: 80px;
+    min-height: 24px;
+    font-size: 13px;
+}
+
+/* Theme switch button */
+
+QPushButton#btn_theme {
+    font-size: 25px;
+    font-weight: normal;
+    border-radius: 10px;
+    padding: 0px;
+}
+
+/* Footer */
+
+QLabel#lbl_footer,
+QLabel#lbl_version {
+    color: #64748B;
+    font-size: 12px;
+}

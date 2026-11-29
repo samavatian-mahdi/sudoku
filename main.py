@@ -1,6 +1,37 @@
-from PySide6.QtWidgets import QApplication, QWidget, QLineEdit, QPushButton, QMessageBox
-from PySide6.QtCore import Qt, QRegularExpression, QObject, QEvent
-from PySide6.QtGui import QRegularExpressionValidator, QFont
+from pathlib import Path
+from PySide6.QtWidgets import QApplication, QWidget, QLineEdit, QPushButton, QMessageBox, QLabel
+from PySide6.QtCore import Qt, QRegularExpression, QObject, QEvent, QSettings
+from PySide6.QtGui import QRegularExpressionValidator, QFont, QIcon
+
+def set_cell_solved(cell, solved):
+    cell.setProperty("solved", solved)
+    cell.style().unpolish(cell)
+    cell.style().polish(cell)
+    cell.update()
+
+
+def apply_theme(theme):
+    theme_path = Path(__file__).resolve().parent / "themes" / f"{theme}.qss"
+
+    app.setStyleSheet(
+        theme_path.read_text(encoding="utf-8")
+    )
+
+    settings.setValue("theme", theme)
+
+    if theme == "dark":
+        btn_theme.setText("☀")
+    else:
+        btn_theme.setText("☾")
+
+
+def toggle_theme():
+    current_theme = settings.value("theme", "dark")
+
+    if current_theme == "dark":
+        apply_theme("light")
+    else:
+        apply_theme("dark")
 
 
 def move_key(cell, x, y):
@@ -38,27 +69,49 @@ class KeyboardFilter(QObject):
 
 app = QApplication([])
 
+icon_path = Path(__file__).resolve().parent / "assets" / "icon.png"
+app.setWindowIcon(QIcon(str(icon_path)))
+
+settings = QSettings("SAMA", "Sudoku")
+
 window = QWidget()
 window.setWindowTitle("Sudoku Solver")
-window.setFixedSize(400, 500)
+window.setObjectName("main_window")
+window.setFixedSize(440, 610)
 keyboard_filter = KeyboardFilter(window)
 
 validator = QRegularExpressionValidator(QRegularExpression("[1-9]"))
 font = QFont()
 font.setPointSize(24)
 
+lbl_title = QLabel("SUDOKU", window)
+lbl_title.setGeometry(30, 15, 300, 40)
+lbl_title.setObjectName("lbl_title")
+
+lbl_subtitle = QLabel("Sudoku Solver", window)
+lbl_subtitle.setGeometry(32, 55, 300, 25)
+lbl_subtitle.setObjectName("lbl_subtitle")
+
+lbl_title = QLabel("SUDOKU", window)
+lbl_title.setGeometry(30, 15, 300, 40)
+lbl_title.setObjectName("lbl_title")
+
+lbl_subtitle = QLabel("Sudoku Solver", window)
+lbl_subtitle.setGeometry(32, 55, 300, 25)
+lbl_subtitle.setObjectName("lbl_subtitle")
 
 for y in range(9):
     gap_y = (y // 3) * 10
-    y_pos = (10 + y * 40)
+    y_pos = (95 + y * 40)
 
     for x in range(9):
         gap_x = (x // 3) * 10
-        x_pos = (10 + x * 40)
+        x_pos = (30 + x * 40)
 
         cell = QLineEdit(window)
         cell.setGeometry(x_pos + gap_x, y_pos + gap_y, 40, 40)
         cell.setObjectName(f"cell{x}{y}")
+        cell.setProperty("solved", False)
         cell.setMaxLength(1)
         cell.setFont(font)
         cell.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -66,33 +119,42 @@ for y in range(9):
         cell.installEventFilter(keyboard_filter)
 
 
-#### TEST DATA:
-# puzzle = "5...27..9..41......1..5.3...92.6.8...5......66..7..29.8...7...2.......8...9..36.."
-# puzzle = puzzle.replace(".", "0")
-
-puzzle = "040050030090010060007304800060000020000603000400000006050908070706000409000020000"
-
-for i, p in enumerate(puzzle):
-    coll = i % 9
-    row = i // 9
-    if p != "0":
-        my_cell = window.findChild(QLineEdit, f"cell{coll}{row}")
-        my_cell.setText(p)
-# TEST DATA
-
-
 btn_solve = QPushButton(window)
 btn_solve.setText("SOLVE")
-btn_solve.setGeometry(20, 420, 130, 50)
+btn_solve.setGeometry(30, 520, 180, 45)
 btn_solve.setObjectName("btn_solve")
 btn_solve.setFont(font)
 
 btn_clear = QPushButton(window)
 btn_clear.setText("CLEAR")
-btn_clear.setGeometry(250, 420, 130, 50)
+btn_clear.setGeometry(230, 520, 180, 45)
 btn_clear.setObjectName("btn_clear")
 btn_clear.setFont(font)
 
+btn_theme = QPushButton(window)
+btn_theme.setGeometry(365, 25, 45, 45)
+btn_theme.setObjectName("btn_theme")
+btn_theme.setToolTip("Change theme")
+btn_theme.clicked.connect(toggle_theme)
+
+lbl_input = QLabel("●  Your input", window)
+lbl_input.setGeometry(30, 485, 180, 25)
+lbl_input.setAlignment(Qt.AlignmentFlag.AlignCenter)
+lbl_input.setObjectName("lbl_input")
+
+lbl_solved = QLabel("●  Solved cells", window)
+lbl_solved.setGeometry(230, 485, 180, 25)
+lbl_solved.setAlignment(Qt.AlignmentFlag.AlignCenter)
+lbl_solved.setObjectName("lbl_solved")
+
+lbl_footer = QLabel("Python & PySide6", window)
+lbl_footer.setGeometry(30, 580, 250, 20)
+lbl_footer.setObjectName("lbl_footer")
+
+lbl_version = QLabel("v1.0.0", window)
+lbl_version.setGeometry(310, 580, 100, 20)
+lbl_version.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+lbl_version.setObjectName("lbl_version")
 
 def validate_board(board):
     for i in range(81):
@@ -191,7 +253,7 @@ def solve_tbl():
 
             if my_cell.text() == "":
                 my_cell.setText(str(board[row][coll]))
-                my_cell.setStyleSheet("color: blue;")
+                set_cell_solved(my_cell, True)
 
     else:
         QMessageBox.critical(
@@ -216,11 +278,11 @@ def clear_table():
         cells = window.findChildren(QLineEdit)
         for cell in cells:
             cell.clear()
-            cell.setStyleSheet("color: black;")
+            set_cell_solved(cell, False)
 
 
 def auto_next_cell(text, cell):
-    cell.setStyleSheet("color: black;")
+    set_cell_solved(cell, False)
 
     if text != "":
         window.focusNextChild()
@@ -235,6 +297,10 @@ for cell in cells:
         lambda text, c=cell: auto_next_cell(text, c)
     )
 
+
+
+saved_theme = settings.value("theme", "dark")
+apply_theme(saved_theme)
 
 window.show()
 app.exec()
