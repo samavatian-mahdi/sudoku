@@ -117,6 +117,28 @@ QPushButton#btn_clear:pressed {
 }
 
 
+/* Exit button */
+
+QPushButton#btn_exit {
+    background-color: #FEE2E2;
+    border: 1px solid #FCA5A5;
+    color: #B91C1C;
+    padding: 4px;
+}
+
+QPushButton#btn_exit:hover {
+    background-color: #FECACA;
+    border-color: #EF4444;
+    color: #991B1B;
+}
+
+QPushButton#btn_exit:pressed {
+    background-color: #FCA5A5;
+    border-color: #DC2626;
+    color: #7F1D1D;
+}
+
+
 /* Disabled buttons */
 
 QPushButton:disabled,

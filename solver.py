@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QApplication
-from PySide6.QtCore import Qt, QRegularExpression, QObject, QEvent
+from PySide6.QtCore import Qt, QRegularExpression, QObject, QEvent, Signal
 from PySide6.QtGui import QRegularExpressionValidator, QFont
 from sudoku_engine import validate_board, solve
 
@@ -27,6 +27,9 @@ class KeyboardFilter(QObject):
 
 
 class SolverWindow(QWidget):
+
+    window_closed = Signal()
+
     def __init__(self, theme_manager):
         super().__init__()
         self.theme_manager = theme_manager
@@ -207,3 +210,7 @@ class SolverWindow(QWidget):
             self.btn_theme.setText("☀")
         else:
             self.btn_theme.setText("☾")
+
+    def closeEvent(self, event):
+        self.window_closed.emit()
+        event.accept()
