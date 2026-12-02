@@ -1,29 +1,8 @@
 from PySide6.QtWidgets import QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QApplication
-from PySide6.QtCore import Qt, QRegularExpression, QObject, QEvent, Signal
+from PySide6.QtCore import Qt, QRegularExpression, Signal
 from PySide6.QtGui import QRegularExpressionValidator, QFont
 from sudoku_engine import validate_board, solve
-
-
-class KeyboardFilter(QObject):
-    def eventFilter(self, obj, event):
-        if event.type() == QEvent.Type.KeyPress:
-
-            if event.key() == Qt.Key.Key_Up:
-                self.parent().move_key(obj.objectName(), 0, -1)
-                return True
-
-            elif event.key() == Qt.Key.Key_Down:
-                self.parent().move_key(obj.objectName(), 0, 1)
-                return True
-
-            elif event.key() == Qt.Key.Key_Left:
-                self.parent().move_key(obj.objectName(), -1, 0)
-                return True
-
-            elif event.key() == Qt.Key.Key_Right:
-                self.parent().move_key(obj.objectName(), 1, 0)
-                return True
-        return False
+from keyboard_filter import KeyboardFilter
 
 
 class SolverWindow(QWidget):
@@ -33,7 +12,7 @@ class SolverWindow(QWidget):
         super().__init__()
         self.theme_manager = theme_manager
         self.setWindowTitle("Sudoku Solver")
-        self.setFixedSize(440, 610)
+        self.setFixedSize(440, 660)
         self.setObjectName("main_window")
 
         self.keyboard_filter = KeyboardFilter(self)
@@ -86,6 +65,13 @@ class SolverWindow(QWidget):
         self.btn_clear.setFont(self.cell_font)
         self.btn_clear.clicked.connect(self.clear_table)
 
+        self.btn_menu = QPushButton(self)
+        self.btn_menu.setText("MENU")
+        self.btn_menu.setGeometry(30, 580, 380, 35)
+        self.btn_menu.setObjectName("btn_menu")
+        self.btn_menu.setFont(self.cell_font)
+        self.btn_menu.clicked.connect(self.close)
+
         self.btn_theme = QPushButton(self)
         self.btn_theme.setGeometry(365, 25, 45, 45)
         self.btn_theme.setObjectName("btn_theme")
@@ -105,11 +91,11 @@ class SolverWindow(QWidget):
         self.lbl_solved.setObjectName("lbl_solved")
 
         self.lbl_footer = QLabel("Python & PySide6", self)
-        self.lbl_footer.setGeometry(30, 580, 250, 20)
+        self.lbl_footer.setGeometry(30, 635, 250, 20)
         self.lbl_footer.setObjectName("lbl_footer")
 
-        self.lbl_version = QLabel("v1.0.0", self)
-        self.lbl_version.setGeometry(310, 580, 100, 20)
+        self.lbl_version = QLabel("v2.0.0", self)
+        self.lbl_version.setGeometry(310, 635, 100, 20)
         self.lbl_version.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.lbl_version.setObjectName("lbl_version")
 
@@ -183,6 +169,7 @@ class SolverWindow(QWidget):
         
         self.btn_solve.setEnabled(False)
         self.btn_clear.setEnabled(False)
+        self.btn_menu.setEnabled(False)
         QApplication.processEvents()
 
         if solve(board):
@@ -203,6 +190,7 @@ class SolverWindow(QWidget):
             )
         self.btn_solve.setEnabled(True)
         self.btn_clear.setEnabled(True)
+        self.btn_menu.setEnabled(True)
 
     def update_theme_button(self):
         if self.theme_manager.current_theme == "dark":

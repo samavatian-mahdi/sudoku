@@ -19,5 +19,7 @@ class PuzzleBank:
             value = f.readline()
             value = value.decode("utf-8")
             value = value.split()
+            if len(value) < 3:
+                return ""
             return value[1]
         

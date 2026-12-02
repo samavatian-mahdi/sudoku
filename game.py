@@ -2,7 +2,8 @@ from PySide6.QtWidgets import QWidget, QLabel, QPushButton, QLineEdit, QMessageB
 from PySide6.QtCore import Signal, Qt, QRegularExpression, QTimer
 from PySide6.QtGui import QRegularExpressionValidator, QFont
 from puzzle_bank import PuzzleBank
-from sudoku_engine import solve
+from sudoku_engine import solve, validate_board
+from keyboard_filter import KeyboardFilter
 
 
 class GameWindow(QWidget):
@@ -12,8 +13,10 @@ class GameWindow(QWidget):
         super().__init__()
         self.theme_manager = theme_manager
         self.difficulty = difficulty
+        self.keyboard_filter = KeyboardFilter(self)
 
         self.elapsed_seconds = 0
+        self.hints_remaining = 3
         self.mistakes = 0
 
         self.timer = QTimer(self)
@@ -21,8 +24,9 @@ class GameWindow(QWidget):
         self.timer.timeout.connect(self.update_timer)
 
         self.puzzle_bank = PuzzleBank()
-        self.puzzle = self.puzzle_bank.get_puzzle(self.difficulty)
-        self.prepare_solution()
+
+        if not self.load_puzzle():
+            raise RuntimeError("Unable to load a valid Sudoku puzzle.")
 
         self.setWindowTitle("Sudoku Game")
         self.setFixedSize(440, 670)
@@ -102,6 +106,7 @@ class GameWindow(QWidget):
                 cell.setFont(self.cell_font)
                 cell.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 cell.setValidator(self.validator)
+                cell.installEventFilter(self.keyboard_filter)
                 cell.textEdited.connect(lambda text, c=cell: self.check_input(c, text))
 
         self.btn_hint = QPushButton(self)
@@ -109,6 +114,8 @@ class GameWindow(QWidget):
         self.btn_hint.setObjectName("btn_hint")
         self.btn_hint.setText("HINT")
         self.btn_hint.setToolTip("HINT")
+        self.btn_hint.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.btn_hint.clicked.connect(self.give_hint)
 
         self.btn_new_game = QPushButton(self)
         self.btn_new_game.setGeometry(30, 605, 180, 35)
@@ -135,6 +142,63 @@ class GameWindow(QWidget):
         
         self.display_puzzle()
         self.timer.start()
+
+    def move_key(self, cell_name, x, y):
+        row = int(cell_name[-1])
+        col = int(cell_name[-2])
+        if 0 <= row + y < 9 and 0 <= col + x < 9:
+            cell_name = f"cell{col + x}{row + y}"
+            next_cell = self.findChild(QLineEdit, cell_name)
+            next_cell.setFocus()
+            
+    def check_victory(self):
+        for i in range(81):
+            col = i % 9
+            row = i // 9
+            value = str(self.solution[row][col])
+            cell = self.findChild(QLineEdit, f"cell{col}{row}")
+            if value != cell.text():
+                return False
+        return True
+
+    def give_hint(self):
+        cell = self.focusWidget()
+        if not isinstance(cell, QLineEdit):
+            return
+        cell_name = cell.objectName()
+        row = int(cell_name[-1])
+        col = int(cell_name[-2])
+
+        correct_value = str(self.solution[row][col])
+        if cell.text() == correct_value:
+            return
+        
+        cell.setText(correct_value)
+        cell.setProperty("mistake", False)
+        cell.setProperty("hinted", True)
+        cell.setReadOnly(True)
+        self.refresh_cell_style(cell)
+        self.hints_remaining -= 1
+        self.lbl_hints_value.setText(str(self.hints_remaining))
+
+        if self.hints_remaining == 0:
+            self.btn_hint.setEnabled(False)
+
+        if self.check_victory():
+            self.victory()
+
+    def victory(self):
+        self.timer.stop()
+        cells = self.findChildren(QLineEdit)
+        self.btn_hint.setEnabled(False)
+        for cell in cells:
+            cell.setReadOnly(True)
+
+        QMessageBox.information(
+            self,
+            "Congratulations!",
+            "You have successfully solved the Sudoku!"
+        )
 
     def game_over(self):
         self.timer.stop()
@@ -169,18 +233,41 @@ class GameWindow(QWidget):
         self.refresh_cell_style(cell)
         if self.mistakes == 3:
             self.game_over()
+        elif self.check_victory():
+            self.victory()
 
-    def prepare_solution(self):
+    def prepare_solution(self, puzzle):
+        if len(puzzle) != 81 or not all(c in "1234567890" for c in puzzle):
+            return None
+        
         board = [[0] * 9 for _ in range(9)]
 
         for i in range(81):
             col = i % 9
             row = i // 9
-            board[row][col] = int(self.puzzle[i])
+            board[row][col] = int(puzzle[i])
+        
+        if not validate_board(board):
+            return None
+
         if solve(board):
-            self.solution = board
+            return board
         else:
-            print("Invalid puzzle!")
+            return None
+
+    def load_puzzle(self):
+        for _ in range(10):
+            try:
+                puzzle = self.puzzle_bank.get_puzzle(self.difficulty)
+            except (OSError, ValueError):
+                return False
+
+            solution = self.prepare_solution(puzzle)
+            if solution is not None:
+                self.puzzle = puzzle
+                self.solution = solution
+                return True
+        return False
 
     def update_timer(self):
         self.elapsed_seconds += 1
@@ -189,23 +276,31 @@ class GameWindow(QWidget):
         self.lbl_time_value.setText(f"{minutes:02d}:{seconds:02d}")
 
     def new_game(self):
+        if not self.load_puzzle():
+            QMessageBox.critical(
+                self,
+                "Error!",
+                "Unable to load a valid Sudoku puzzle"
+            )
+            return
+                    
         self.timer.stop()
         self.elapsed_seconds = 0
+        self.hints_remaining = 3
+        self.lbl_hints_value.setText(str(self.hints_remaining))
         self.lbl_time_value.setText("00:00")
         self.mistakes = 0
         self.lbl_mistakes_value.setText("0 / 3")
-        self.puzzle = self.puzzle_bank.get_puzzle(self.difficulty)
-        self.prepare_solution()
         self.display_puzzle()
         self.btn_hint.setEnabled(True)
         self.timer.start()
 
     def display_puzzle(self):
         for i in range(81):
-            coll = i % 9
+            col = i % 9
             row = i // 9
             value = self.puzzle[i]
-            cell = self.findChild(QLineEdit, f"cell{coll}{row}")
+            cell = self.findChild(QLineEdit, f"cell{col}{row}")
             cell.setProperty("mistake", False)
             cell.setProperty("hinted", False)
 

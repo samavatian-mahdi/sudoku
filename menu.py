@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QLabel, QPushButton
+from PySide6.QtWidgets import QWidget, QLabel, QPushButton, QMessageBox
 from PySide6.QtCore import Qt
 from solver import SolverWindow
 from game import GameWindow
@@ -98,7 +98,16 @@ class MenuWindow(QWidget):
         self.hide()
 
     def open_game(self, difficulty):
-        self.game_window = GameWindow(self.theme_manager, difficulty)
+        try:
+            self.game_window = GameWindow(self.theme_manager, difficulty)
+        except RuntimeError as e:
+            QMessageBox.critical(
+                self,
+                "Error!",
+                str(e)
+            )
+            return
+            
         self.game_window.window_closed.connect(self.return_to_menu)
         self.game_window.show()
         self.hide()
