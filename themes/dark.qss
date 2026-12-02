@@ -65,6 +65,30 @@ QLineEdit[solved="true"] {
     color: #38BDF8;
 }
 
+/* Game cells */
+
+QLineEdit[given="true"] {
+    background-color: #263449;
+    color: #F8FAFC;
+    font-weight: bold;
+}
+
+QLineEdit[given="true"]:focus {
+    background-color: #34445A;
+}
+
+QLineEdit[given="false"] {
+    color: #38BDF8;
+    font-weight: 500;
+}
+
+QLineEdit[given="false"][mistake="true"] {
+    color: #F87171;
+}
+
+QLineEdit[given="false"][hinted="true"] {
+    color: #4ADE80;
+}
 
 /* General buttons */
 
@@ -135,6 +159,98 @@ QPushButton#btn_exit:pressed {
     background-color: #991B1B;
     border-color: #EF4444;
     color: #FFFFFF;
+}
+
+/* ========================================
+   SUDOKU GAME
+   ======================================== */
+
+/* Game statistics */
+
+QLabel#lbl_time_title,
+QLabel#lbl_mistakes_title,
+QLabel#lbl_hints_title {
+    color: #94A3B8;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+QLabel#lbl_time_value,
+QLabel#lbl_mistakes_value,
+QLabel#lbl_hints_value {
+    color: #F8FAFC;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+
+/* Hint button */
+
+QPushButton#btn_hint {
+    background-color: #0891B2;
+    border: 1px solid #0891B2;
+    color: #FFFFFF;
+    font-size: 16px;
+    padding: 4px;
+}
+
+QPushButton#btn_hint:hover {
+    background-color: #06B6D4;
+}
+
+QPushButton#btn_hint:pressed {
+    background-color: #0E7490;
+}
+
+
+/* New game button */
+
+QPushButton#btn_new_game {
+    background-color: #14532D;
+    border: 1px solid #166534;
+    color: #BBF7D0;
+    font-size: 14px;
+    padding: 4px;
+}
+
+QPushButton#btn_new_game:hover {
+    background-color: #166534;
+    border-color: #22C55E;
+    color: #FFFFFF;
+}
+
+QPushButton#btn_new_game:pressed {
+    background-color: #15803D;
+}
+
+
+/* Menu button */
+
+QPushButton#btn_menu {
+    background-color: #263449;
+    border: 1px solid #475569;
+    color: #F8FAFC;
+    font-size: 14px;
+    padding: 4px;
+}
+
+QPushButton#btn_menu:hover {
+    background-color: #34445A;
+}
+
+QPushButton#btn_menu:pressed {
+    background-color: #1B2638;
+}
+
+
+/* Game disabled buttons */
+
+QPushButton#btn_hint:disabled,
+QPushButton#btn_new_game:disabled,
+QPushButton#btn_menu:disabled {
+    background-color: #1E293B;
+    color: #64748B;
+    border: 1px solid #334155;
 }
 
 

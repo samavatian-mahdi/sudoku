@@ -66,6 +66,31 @@ QLineEdit[solved="true"] {
 }
 
 
+/* Game cells */
+
+QLineEdit[given="true"] {
+    background-color: #E2E8F0;
+    color: #1E293B;
+    font-weight: bold;
+}
+
+QLineEdit[given="true"]:focus {
+    background-color: #CBD5E1;
+}
+
+QLineEdit[given="false"] {
+    color: #0284C7;
+    font-weight: 500;
+}
+
+QLineEdit[given="false"][mistake="true"] {
+    color: #DC2626;
+}
+
+QLineEdit[given="false"][hinted="true"] {
+    color: #16A34A;
+}
+
 /* General buttons */
 
 QPushButton {
@@ -136,6 +161,98 @@ QPushButton#btn_exit:pressed {
     background-color: #FCA5A5;
     border-color: #DC2626;
     color: #7F1D1D;
+}
+
+
+/* ========================================
+   SUDOKU GAME
+   ======================================== */
+
+/* Game statistics */
+
+QLabel#lbl_time_title,
+QLabel#lbl_mistakes_title,
+QLabel#lbl_hints_title {
+    color: #64748B;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+QLabel#lbl_time_value,
+QLabel#lbl_mistakes_value,
+QLabel#lbl_hints_value {
+    color: #1E293B;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+
+/* Hint button */
+
+QPushButton#btn_hint {
+    background-color: #0891B2;
+    border: 1px solid #0891B2;
+    color: #FFFFFF;
+    font-size: 16px;
+    padding: 4px;
+}
+
+QPushButton#btn_hint:hover {
+    background-color: #0E7490;
+}
+
+QPushButton#btn_hint:pressed {
+    background-color: #155E75;
+}
+
+
+/* New game button */
+
+QPushButton#btn_new_game {
+    background-color: #DCFCE7;
+    border: 1px solid #86EFAC;
+    color: #166534;
+    font-size: 14px;
+    padding: 4px;
+}
+
+QPushButton#btn_new_game:hover {
+    background-color: #BBF7D0;
+    border-color: #22C55E;
+}
+
+QPushButton#btn_new_game:pressed {
+    background-color: #86EFAC;
+}
+
+
+/* Menu button */
+
+QPushButton#btn_menu {
+    background-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    font-size: 14px;
+    padding: 4px;
+}
+
+QPushButton#btn_menu:hover {
+    background-color: #E2E8F0;
+}
+
+QPushButton#btn_menu:pressed {
+    background-color: #CBD5E1;
+}
+
+
+/* Game disabled buttons */
+
+QPushButton#btn_hint:disabled,
+QPushButton#btn_new_game:disabled,
+QPushButton#btn_menu:disabled {
+    background-color: #E2E8F0;
+    color: #94A3B8;
+    border: 1px solid #CBD5E1;
 }
 
 

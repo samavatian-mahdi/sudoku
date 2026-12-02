@@ -1,6 +1,8 @@
 from PySide6.QtWidgets import QWidget, QLabel, QPushButton
 from PySide6.QtCore import Qt
 from solver import SolverWindow
+from game import GameWindow
+
 
 class MenuWindow(QWidget):
     def __init__(self, theme_manager):
@@ -30,21 +32,33 @@ class MenuWindow(QWidget):
         self.btn_easy.setText("EASY")
         self.btn_easy.setGeometry(25, 195, 270, 48)
         self.btn_easy.setObjectName("btn_easy")
+        self.btn_easy.clicked.connect(
+            lambda: self.open_game(1)
+        )
 
         self.btn_medium = QPushButton(self)
         self.btn_medium.setText("MEDIUM")
         self.btn_medium.setGeometry(25, 255, 270, 48)
         self.btn_medium.setObjectName("btn_medium")
+        self.btn_medium.clicked.connect(
+            lambda: self.open_game(2)
+        )
 
         self.btn_hard = QPushButton(self)
         self.btn_hard.setText("HARD")
         self.btn_hard.setGeometry(25, 315, 270, 48)
         self.btn_hard.setObjectName("btn_hard")
+        self.btn_hard.clicked.connect(
+            lambda: self.open_game(3)
+        )
 
         self.btn_diabolical = QPushButton(self)
         self.btn_diabolical.setText("DIABOLICAL")
         self.btn_diabolical.setGeometry(25, 375, 270, 48)
         self.btn_diabolical.setObjectName("btn_diabolical")
+        self.btn_diabolical.clicked.connect(
+            lambda: self.open_game(4)
+        )
 
         self.btn_exit = QPushButton(self)
         self.btn_exit.setText("EXIT")
@@ -81,6 +95,12 @@ class MenuWindow(QWidget):
         self.solver_window = SolverWindow(self.theme_manager)
         self.solver_window.window_closed.connect(self.return_to_menu)
         self.solver_window.show()
+        self.hide()
+
+    def open_game(self, difficulty):
+        self.game_window = GameWindow(self.theme_manager, difficulty)
+        self.game_window.window_closed.connect(self.return_to_menu)
+        self.game_window.show()
         self.hide()
 
     def return_to_menu(self):

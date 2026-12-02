@@ -111,6 +111,24 @@ Future versions may include:
 
 This project is licensed under the MIT License.
 
+## Puzzle Bank and Credits
+
+The game includes 893,916 Sudoku puzzles across four
+difficulty levels: Easy, Medium, Hard, and Diabolical.
+
+The puzzle dataset is provided by Grant McLean
+and Sudoku Exchange.
+
+The dataset is dedicated to the public domain.
+Its original license is included in
+`puzzle-bank/LICENSE.txt`.
+
+Source:
+https://github.com/grantm/sudoku-exchange-puzzle-bank
+
+Special thanks to Grant McLean for making
+this dataset freely available.
+
 ## Author
 
 Developed by **M. Mahdi Samavatian**

@@ -27,7 +27,6 @@ class KeyboardFilter(QObject):
 
 
 class SolverWindow(QWidget):
-
     window_closed = Signal()
 
     def __init__(self, theme_manager):
